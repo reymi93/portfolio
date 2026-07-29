@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { withBase } from '../lib/url';
+import { LINKS } from '../consts';
+import { HERO_STACK_CHIPS } from '../data/site';
+import StackOverview from '../components/StackOverview.astro';
+import { workSummaryKey } from '../lib/work-i18n';
+import { I18N } from '../data/i18n';
+
+const defaults = I18N.es;
+
+const works = (await getCollection('works'))
+  .sort((a, b) => {
+    const orderA = a.data.order ?? Number.MAX_SAFE_INTEGER;
+    const orderB = b.data.order ?? Number.MAX_SAFE_INTEGER;
+    if (orderA !== orderB) return orderA - orderB;
+    return b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
+  })
+  .slice(0, 3);
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('es', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(date);
+---
+
+<BaseLayout
+  title="Reymi López"
+  description={defaults['meta.homeDescription']}
+>
+  <section class="hero section">
+    <p class="eyebrow" data-i18n="hero.eyebrow">Web / Mobile</p>
+    <h1 data-i18n="hero.headline">Ingeniería de software fullstack</h1>
+    <p class="lead" data-i18n="hero.role">
+      Ingeniero de software creando productos web y móvil con TypeScript — de la UI a producción.
+    </p>
+    <div class="action-row" data-i18n-aria-label="a11y.primaryLinks" aria-label="Enlaces principales">
+      <a class="button" href={withBase('/works/')} data-i18n="hero.ctaSecondary">Ver proyectos</a>
+      <a class="text-link" href={LINKS.mailto} data-i18n="hero.ctaPrimary">Escribirme</a>
+    </div>
+    <ul class="tag-list hero-stack" aria-label="Core stack">
+      {HERO_STACK_CHIPS.map((tech) => (
+        <li>{tech}</li>
+      ))}
+    </ul>
+  </section>
+
+  <StackOverview showLede sectionClass="section split-overview index-feed" />
+
+  <section class="section index-feed" id="work" aria-labelledby="latest-works">
+    <div class="section-heading">
+      <p class="eyebrow" data-i18n="work.label">Proyectos</p>
+      <h2 id="latest-works" data-i18n="work.indexTitle">Trabajos recientes</h2>
+      <a class="text-link" href={withBase('/works/')} data-i18n="work.allWorks">Todos los proyectos</a>
+    </div>
+
+    {
+      works.length > 0 ? (
+        <div class="highlight-grid">
+          {works.map((work) => {
+            const summaryKey = workSummaryKey(work.id);
+            return (
+              <article class="highlight-card">
+                {work.data.thumbnail && (
+                  <Image
+                    src={work.data.thumbnail}
+                    alt=""
+                    width={720}
+                    height={405}
+                    loading="lazy"
+                  />
+                )}
+                <div>
+                  <p class="meta">{formatDate(work.data.publishDate)}</p>
+                  <h3>
+                    <a href={withBase(`/works/${work.id}/`)}>{work.data.title}</a>
+                  </h3>
+                  {summaryKey ? (
+                    <p data-i18n={summaryKey}>{work.data.description}</p>
+                  ) : (
+                    <p>{work.data.description}</p>
+                  )}
+                  {work.data.tech.length > 0 && (
+                    <ul class="tag-list" aria-label={`${work.data.title} technology`}>
+                      {work.data.tech.slice(0, 4).map((tech) => (
+                        <li>{tech}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div class="empty-state compact">
+          <p>
+            Add works under <code>src/content/works</code> to surface the latest projects here.
+          </p>
+        </div>
+      )
+    }
+  </section>
+
+  <section class="section prose-grid about-closing" id="contact" aria-labelledby="contact-teaser">
+    <div>
+      <p class="eyebrow" data-i18n="about.label">Sobre mí</p>
+      <h2 id="contact-teaser" data-i18n="contact.title">¿Hablamos de tu próximo producto?</h2>
+    </div>
+    <div class="prose-stack">
+      <p data-i18n="about.p1">
+        Soy Reymi López, software engineer enfocado en el ecosistema React. Construyo productos web con Next.js y
+        experiencias móviles con React Native y Expo.
+      </p>
+      <p data-i18n="contact.lede">
+        Abierto a roles full-time y proyectos freelance. Escríbeme y te respondo con disponibilidad y siguientes pasos.
+      </p>
+      <div class="action-row">
+        <a class="button" href={LINKS.mailto} data-i18n="contact.cta">{LINKS.email}</a>
+        <a class="text-link" href={withBase('/about/')} data-i18n="nav.about">Sobre mí</a>
+        <a class="text-link" href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="text-link" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/url';
+import { I18N } from '../../data/i18n';
+import { workSummaryKey } from '../../lib/work-i18n';
+
+const works = (await getCollection('works')).sort((a, b) => {
+  const orderA = a.data.order ?? Number.MAX_SAFE_INTEGER;
+  const orderB = b.data.order ?? Number.MAX_SAFE_INTEGER;
+  if (orderA !== orderB) return orderA - orderB;
+  return b.data.publishDate.valueOf() - a.data.publishDate.valueOf();
+});
+
+const defaults = I18N.es;
+---
+
+<BaseLayout
+  title={defaults['meta.worksTitle']}
+  description={defaults['meta.worksDescription']}
+>
+  <section class="page-head section">
+    <p class="eyebrow" data-i18n="work.label">Proyectos</p>
+    <h1 data-i18n="work.title">Proyectos destacados</h1>
+    <p class="lead" data-i18n="work.lede">
+      Casos reales de entrega end-to-end — web, móvil y producto multiplataforma.
+    </p>
+  </section>
+
+  <section class="section" data-i18n-aria-label="a11y.selectedWorks" aria-label="Proyectos seleccionados">
+    <div class="work-list">
+      {
+        works.map((work) => {
+          const summaryKey = workSummaryKey(work.id);
+          return (
+            <article class="work-card">
+              <p class="entry-meta">{work.data.tech.join(' / ')}</p>
+              <h2>
+                <a href={withBase(`/works/${work.id}/`)}>{work.data.title}</a>
+              </h2>
+              {summaryKey ? (
+                <p data-i18n={summaryKey}>{defaults[summaryKey]}</p>
+              ) : (
+                <p>{work.data.description}</p>
+              )}
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

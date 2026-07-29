@@ -1,0 +1,46 @@
+---
+import { stackGroups } from '../data/site';
+import { I18N } from '../data/i18n';
+
+interface Props {
+  showLede?: boolean;
+  sectionClass?: string;
+}
+
+const { showLede = false, sectionClass = 'section split-overview' } = Astro.props;
+const defaults = I18N.es;
+---
+
+<section class={sectionClass} id="stack" aria-labelledby="stack-title">
+  <div>
+    <p class="eyebrow" data-i18n="stack.label">Tecnologías</p>
+    <h2 id="stack-title" data-i18n="stack.title">Herramientas del día a día</h2>
+    {
+      showLede && (
+        <p class="lead stack-lede" data-i18n="stack.lede">
+          Las piezas con las que construyo web, móvil y backend hasta producción.
+        </p>
+      )
+    }
+  </div>
+  <div class="feature-list feature-list--stack">
+    {
+      stackGroups.map((group) => (
+        <article>
+          <h3 data-i18n={group.titleKey}>{defaults[group.titleKey]}</h3>
+          <ul class="stack-items tag-list">
+            {group.items.map((item) =>
+              item.kind === 'text' ? (
+                <li>
+                  {item.strong ? <strong>{item.label}</strong> : item.label}
+                </li>
+              ) : (
+                <li data-i18n={item.key}>{defaults[item.key]}</li>
+              ),
+            )}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>

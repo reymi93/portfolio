@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LINKS } from '../../consts';
+import { withBase } from '../../lib/url';
+import StackOverview from '../../components/StackOverview.astro';
+import { I18N } from '../../data/i18n';
+
+const defaults = I18N.es;
+---
+
+<BaseLayout
+  title={defaults['meta.aboutTitle']}
+  description={defaults['meta.aboutDescription']}
+>
+  <section class="page-head section">
+    <p class="eyebrow" data-i18n="about.label">Sobre mí</p>
+    <h1 data-i18n="about.title">Sobre mí</h1>
+    <p class="lead" data-i18n="about.p1">
+      Soy Reymi López, software engineer enfocado en el ecosistema React. Construyo productos web con Next.js y
+      experiencias móviles con React Native y Expo.
+    </p>
+  </section>
+
+  <StackOverview showLede />
+
+  <section class="section prose-grid">
+    <div>
+      <p class="eyebrow" data-i18n="about.asideTitle">En resumen</p>
+      <h2 data-i18n="about.title">Sobre mí</h2>
+    </div>
+    <div class="prose-stack">
+      <p data-i18n="about.p2">
+        Trabajo como fullstack: desde la interfaz hasta APIs, auth y el camino a producción con prácticas de DevOps. Me
+        interesa entregar software que se pueda mantener y desplegar con confianza.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" data-i18n-aria-label="a11y.atAGlance" aria-label="Resumen">
+    <div class="about-ledger">
+      <article>
+        <span>01</span>
+        <h3 data-i18n="about.focus">Foco</h3>
+        <p data-i18n="about.focusValue">Ecosistema React — Next.js, React Native, Expo.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3 data-i18n="about.delivery">Entrega</h3>
+        <p data-i18n="about.deliveryValue">Fullstack web y móvil, de la UI a producción.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3 data-i18n="about.availability">Disponibilidad</h3>
+        <p data-i18n="about.availabilityValue">[pendiente]</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section prose-grid about-closing">
+    <div>
+      <p class="eyebrow" data-i18n="contact.title">¿Hablamos de tu próximo producto?</p>
+      <h2 data-i18n="about.contactHeading">Contacto</h2>
+    </div>
+    <div class="prose-stack">
+      <p data-i18n="contact.lede">
+        Abierto a roles full-time y proyectos freelance. Escríbeme y te respondo con disponibilidad y siguientes pasos.
+      </p>
+      <div class="action-row">
+        <a class="button" href={LINKS.mailto} data-i18n="contact.cta">{LINKS.email}</a>
+        <a class="text-link" href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="text-link" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="text-link" href={withBase('/works/')} data-i18n="work.allWorks">Todos los proyectos</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,182 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource/public-sans/400.css';
+import '@fontsource/public-sans/500.css';
+import '@fontsource/public-sans/600.css';
+import '@fontsource/public-sans/700.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import { withBase } from '../lib/url';
+import { SITE, NAV_ITEMS, LINKS } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  image?: string;
+}
+
+const siteName = SITE.title;
+
+const {
+  title = siteName,
+  description = SITE.description,
+  ogType = 'website',
+  image,
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL(Astro.url.origin);
+const canonicalURL = new URL(Astro.url.pathname, siteBase);
+const imageURL = image ? new URL(image, siteBase) : new URL(withBase(SITE.ogImage), siteBase);
+const fullTitle = title === siteName ? title : `${title} — ${siteName}`;
+
+const currentPath = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href.includes('#')) return false;
+  const full = withBase(href);
+  return href === '/' ? currentPath === full : currentPath.startsWith(full);
+};
+
+const resolveHref = (href: string) => withBase(href);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="icon" href={withBase('/favicon.ico')} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href={withBase('/rss.xml')} />
+    <title>{fullTitle}</title>
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    {imageURL && <meta property="og:image" content={imageURL} />}
+
+    <meta name="twitter:card" content={imageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {imageURL && <meta name="twitter:image" content={imageURL} />}
+    <script is:inline>
+      (() => {
+        const storedTheme = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = storedTheme || (prefersDark ? 'dark' : 'light');
+        const storedLang = localStorage.getItem('reymi-portfolio-lang');
+        if (storedLang === 'es' || storedLang === 'en') {
+          document.documentElement.lang = storedLang;
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={withBase('/')} data-i18n-aria-label="a11y.brandHome" aria-label="Inicio de Reymi López">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>{siteName}</span>
+      </a>
+      <nav class="site-nav" data-i18n-aria-label="a11y.mainNav" aria-label="Navegación principal">
+        {
+          NAV_ITEMS.map((item) => (
+            <a
+              href={resolveHref(item.href)}
+              data-i18n={item.i18n}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" data-i18n-aria-label="a11y.language" aria-label="Idioma">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="theme-toggle" type="button" data-i18n-aria-label="a11y.theme" aria-label="Cambiar tema" data-theme-toggle>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        © <span data-year></span> {siteName}
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span data-i18n="footer.note">{SITE.footerText}</span>
+      </p>
+      <a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href={LINKS.mailto} data-i18n="footer.email">Correo</a>
+    </footer>
+
+    <script>
+      import { I18N, LANG_KEY, DEFAULT_LANG, type Lang } from '../data/i18n';
+
+      function applyLang(lang: Lang) {
+        const dict = I18N[lang] ?? I18N.es;
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (key && dict[key] != null) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria-label');
+          if (key && dict[key] != null) el.setAttribute('aria-label', dict[key]!);
+        });
+        document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+          const button = btn as HTMLButtonElement;
+          button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+        });
+        try {
+          localStorage.setItem(LANG_KEY, lang);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function initLang() {
+        let lang: Lang = DEFAULT_LANG;
+        try {
+          const saved = localStorage.getItem(LANG_KEY);
+          if (saved === 'es' || saved === 'en') lang = saved;
+        } catch {
+          /* ignore */
+        }
+        applyLang(lang);
+      }
+
+      document.querySelectorAll('.lang-toggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = (btn as HTMLButtonElement).dataset.lang;
+          if (lang === 'es' || lang === 'en') applyLang(lang);
+        });
+      });
+
+      const toggle = document.querySelector('[data-theme-toggle]');
+      toggle?.addEventListener('click', () => {
+        const current = document.documentElement.dataset.theme;
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+      });
+
+      const yearEl = document.querySelector('[data-year]');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      initLang();
+    </script>
+  </body>
+</html>
